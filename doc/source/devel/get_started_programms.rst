@@ -15,9 +15,10 @@ The Certificat Authority Root Creation
 .. !SECTION
 .. SECTION - Prepare
 
->> print(f"{test_data_pre}/carootsecret")
 
->>> test_paswd_path = env.copy2cwd(f"{test_data_pre}/carootsecret", "carootsecret")
+>>> test_paswd_path = env.copy2cwd(f"{test_data_pre}/carootsecret", "carootsecret") #doctest: +SKIP
+
+>>> test_paswd_path = env.copy2cwd(f"{test_data_pre}/mypasswordfile_1234", "carootsecret") #doctest: -SKIP
 
 >>> conf_file = env.copy2cwd(f"{test_data_pre}/ca_root_conf.toml", "ca_root.toml")
 
@@ -109,6 +110,7 @@ Enter Passphrase:
 ...         password = password
 ... ), days = 20*370)
 
+
 >>> from ftwpki.baselibs.core import load_private_key_from_pem,load_certificate_from_pem
 
 >>> private_key=load_private_key_from_pem(pem_data=ca_root_creator.private_key, 
@@ -161,7 +163,7 @@ True
 
 .. SECTION - Teardown
 
->>> env.clean_home()
+>>> env.clean_home() #doctest: -SKIP
 >>> env.teardown()
 
 .. !SECTION

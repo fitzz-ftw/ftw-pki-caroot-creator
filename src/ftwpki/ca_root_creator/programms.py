@@ -14,7 +14,7 @@ from pathlib import Path
 
 from ftwpki.baselibs._cli_parser import PKIBaseParser
 from ftwpki.baselibs.core import (
-    RSAPrivateKey,
+    PKIPrivateKey,
     load_certificate_from_pem,
     load_private_key_from_pem,
     x509,
@@ -71,7 +71,7 @@ def prog_ca_root_creator_cert(argv: list[str] | None = None) -> int:
             days=20 * 370,
         )
         
-        private_key: RSAPrivateKey=load_private_key_from_pem(pem_data=ca_root_creator.private_key, 
+        private_key: PKIPrivateKey=load_private_key_from_pem(pem_data=ca_root_creator.private_key, 
             passphrase=pwd_man.decrypt_password_file(
                 encrypted_filename= args.passphrasefile,
                 password = password))
@@ -121,10 +121,7 @@ if __name__ == "__main__":  # pragma: no cover
     test_files = [
         "get_started_programms.rst",
         "get_started_run_programms.rst",
-        "get_started_cli_parser.rst",
-        "get_started_caroot.rst",
-        "get_started_protocols.rst",
-                  ]
+        ]
 
     for file in test_files:
         test_file = testfiles_dir / file

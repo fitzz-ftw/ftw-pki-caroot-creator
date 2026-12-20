@@ -22,7 +22,10 @@ from cryptography.hazmat.primitives.asymmetric.types import (
     PrivateKeyTypes,
 )
 
-from ftwpki.baselibs.core import create_distinguished_name, generate_rsa_key_pair
+from ftwpki.baselibs.core import (
+    create_distinguished_name,
+    generate_ec_key_pair,
+)
 
 
 # CLASS - CertificateAuthority
@@ -115,7 +118,7 @@ class CertificateAuthority:
         if not passphrase or passphrase == ".":
             raise ValueError("Root CA private key MUST be protected by a strong passphrase.")
 
-        private_pem, public_pem = generate_rsa_key_pair(passphrase)
+        private_pem, public_pem = generate_ec_key_pair(passphrase)
 
         self._private_key = private_pem
         self._public_key = public_pem
