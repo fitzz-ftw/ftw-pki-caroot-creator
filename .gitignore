@@ -56,3 +56,4 @@ _build
 git-log*.txt
 git-diff.txt
 git-diff*.txt
+ci-development.yml

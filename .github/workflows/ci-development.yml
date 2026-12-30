@@ -21,12 +21,19 @@ jobs:
       run_id: ${{ steps.lookup.outputs.run_id }}
       head_sha: ${{ steps.lookup.outputs.head_sha }}
     steps:
-      - name: Resolve latest successful development run
+      - name: Sanity-check CLI tools and resolve latest successful development run
         id: lookup
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          for cmd in gh jq; do
+            if ! command -v "$cmd" >/dev/null 2>&1; then
+              echo "Missing required CLI tool: $cmd" >&2
+              exit 1
+            fi
+          done
+
           OWNER="${{ github.repository_owner }}"
           REPO="ftw-pki-libs"
 
@@ -39,6 +46,7 @@ jobs:
             exit 1
           fi
 
+          echo "Resolved ftw-pki-libs run_id=${run_id} (head_sha=${head_sha})"
           echo "run_id=${run_id}" >> "$GITHUB_OUTPUT"
           echo "head_sha=${head_sha}" >> "$GITHUB_OUTPUT"
 
@@ -84,11 +92,22 @@ jobs:
           path: deps-dist
           merge-multiple: true
 
+      - name: Verify downloaded artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -la deps-dist
+          compgen -G "deps-dist/*.whl" >/dev/null || compgen -G "deps-dist/*.tar.gz" >/dev/null
+
       - name: Run tests via tox
+        shell: bash
         env:
           DEPS_WHEEL_DIR: deps-dist
           UPSTREAM_SHA: ${{ needs.resolve-deps.outputs.head_sha }}
           TOX_ENV: py${{ matrix.python-version }}
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip tox
-          tox -c tox.ci.ini -e "${TOX_ENV/./}"
+          tox_env="${TOX_ENV/./}"
+          echo "Running tox -c tox.ci.ini -e ${tox_env}"
+          tox -c tox.ci.ini -e "${tox_env}"
