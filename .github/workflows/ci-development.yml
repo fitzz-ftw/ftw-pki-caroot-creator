@@ -1,0 +1,93 @@
+name: CI Development
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-dev-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolve-deps:
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.lookup.outputs.run_id }}
+      head_sha: ${{ steps.lookup.outputs.head_sha }}
+    steps:
+      - name: Resolve latest successful development run
+        id: lookup
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          OWNER="${{ github.repository_owner }}"
+          REPO="ftw-pki-libs"
+
+          json=$(gh api "repos/${OWNER}/${REPO}/actions/runs?branch=development&status=completed&per_page=20")
+          run_id=$(printf '%s' "$json" | jq -r '[.workflow_runs[] | select(.conclusion == "success")][0].id // empty')
+          head_sha=$(printf '%s' "$json" | jq -r '[.workflow_runs[] | select(.conclusion == "success")][0].head_sha // empty')
+
+          if [ -z "$run_id" ]; then
+            echo "No successful development run found in ${OWNER}/${REPO}" >&2
+            exit 1
+          fi
+
+          echo "run_id=${run_id}" >> "$GITHUB_OUTPUT"
+          echo "head_sha=${head_sha}" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    needs: resolve-deps
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.14"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout caroot
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+          cache: "pip"
+
+      - name: Download dependency wheel artifact
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository_owner }}/ftw-pki-libs
+          run-id: ${{ needs.resolve-deps.outputs.run_id }}
+          pattern: "*-dist-*"
+          path: deps-dist
+          merge-multiple: true
+
+      - name: Run tests via tox
+        env:
+          DEPS_WHEEL_DIR: deps-dist
+          UPSTREAM_SHA: ${{ needs.resolve-deps.outputs.head_sha }}
+        run: |
+          python -m pip install --upgrade pip tox
+          tox -c tox.ci.ini -e py${{ replace(matrix.python-version, '.', '') }}

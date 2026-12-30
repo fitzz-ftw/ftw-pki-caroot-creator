@@ -61,6 +61,7 @@ CaInitArguments(certificate='caroot.cert.pem'
     conf_file='ca_root.toml'
     countryName='DE'
     dnsubject={'countryName': 'DE', 
+        'stateOrProvinceName': '.',
         'localityName': 'Berlin', 
         'organizationName': 'Muster-Verband e.V.', 
         'organizationalUnitName': 'Zentraler PKI-Dienst', 
@@ -70,7 +71,7 @@ CaInitArguments(certificate='caroot.cert.pem'
     organizationName='Muster-Verband e.V.'
     organizationalUnitName='Zentraler PKI-Dienst'
     passphrasefile='carootsecret'
-    stateOrProvinceName='')
+    stateOrProvinceName='.')
 
 >>> conf_file = Path(args.conf_file)
 >>> pass_file = Path(args.passphrasefile)
