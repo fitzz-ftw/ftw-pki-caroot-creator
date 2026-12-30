@@ -16,27 +16,36 @@ PKIBaseParser(prog=...,
 CaInitArguments(certificate=''
 commonName=''
 conf_file='test.pki'
-countryName=''
-dnsubject={}
+countryName='.'
+dnsubject={'countryName': '.', 
+    'stateOrProvinceName': '.', 
+    'localityName': '.', 
+    'organizationName': '.', 
+    'organizationalUnitName': '.'}
 key_name=''
-localityName=''
-organizationName=''
-organizationalUnitName=''
+localityName='.'
+organizationName='.'
+organizationalUnitName='.'
 passphrasefile='passwort.txt'
-stateOrProvinceName='')
+stateOrProvinceName='.')
 
 >>> cip.parse_args(["-subj", "/CN=Test" ,"passwort.txt", "test.pki"]) #doctest: +NORMALIZE_WHITESPACE
 CaInitArguments(certificate=''
     commonName='Test'
     conf_file='test.pki'
-    countryName=''
-    dnsubject={'commonName': 'Test'}
+    countryName='.'
+    dnsubject={'commonName': 'Test', 
+               'countryName': '.', 
+               'stateOrProvinceName': '.', 
+               'localityName': '.', 
+               'organizationName': '.', 
+               'organizationalUnitName': '.'}
     key_name=''
-    localityName=''
-    organizationName=''
-    organizationalUnitName=''
+    localityName='.'
+    organizationName='.'
+    organizationalUnitName='.'
     passphrasefile='passwort.txt'
-    stateOrProvinceName='')
+    stateOrProvinceName='.')
 
 
 
